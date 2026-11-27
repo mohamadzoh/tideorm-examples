@@ -3,7 +3,7 @@
 Instructions for AI coding agents working in a Rust project that uses TideORM. TideORM is an
 async, ActiveRecord-style ORM: a model is a plain struct, its relations are fields of that struct,
 and the model's own type carries the methods that read and write it. Every example in this
-repository (`src/bin/*.rs`) builds against the published crate.
+repository (`examples/`) builds against the published crate.
 
 Full reference: the API cheat sheet (<https://github.com/mohamadzoh/tideorm/blob/master/API.md>),
 the guide (<https://tideorm.com>, all of it as one file at <https://tideorm.com/llms-full.txt>)
@@ -26,13 +26,13 @@ and <https://docs.rs/tideorm>.
 
 ```toml
 [dependencies]
-tideorm = { version = "0.18", default-features = false, features = ["postgres", "runtime-tokio"] }
+tideorm = { version = "0.19", default-features = false, features = ["postgres", "runtime-tokio"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
 Backends: `postgres`, `mysql` (MySQL and MariaDB), `sqlite`. Runtimes: `runtime-tokio`,
-`runtime-async-std`. Module features, each only adding API: `dirty-tracking`, `entity-manager`,
-`attachments`, `translations`, `fulltext`, `encrypted-fields`. A method that does not exist at
+`runtime-async-std`. Module features, each only adding API: `entity-manager`, `attachments`,
+`translations`, `fulltext`, `encrypted-fields`. A method that does not exist at
 compile time usually needs its feature. MSRV is Rust 1.94; edition 2024.
 
 ## Models
@@ -108,7 +108,8 @@ let page = User::query().paginate(1, 20).await?;   // or cursor_paginate(20, cur
 - `or_where_*` calls form one OR group ANDed with the other filters:
   `where_eq(a).or_where_eq(b).or_where_eq(c)` is `a AND (b OR c)`. For other shapes use
   `begin_or() .. end_or()` or `where_any`.
-- Eager loading: `User::query().with(User::POSTS).get()`, then `user.posts.get_cached()`.
+- Eager loading: `User::query().with(User::POSTS).get()`, then `user.posts.get_cached()`. A typed
+  path is checked as it compiles: `with(User::relations.posts.then(Post::relations.comments))`.
   Filters come before `with(..)`; after it, `.query(|q| q.where_eq(..))` adds more.
   `user.posts.load().await?` always queries the database.
 - `get()` must select every model column. To read some columns use `pluck`, `get_json()`,
@@ -122,7 +123,7 @@ let page = User::query().paginate(1, 20).await?;   // or cursor_paginate(20, cur
 let user = User::create(User { email: "ada@example.com".into(), active: true, ..Default::default() }).await?;
 let mut user = User::find(user.id).await?.unwrap();
 user.active = false;
-let user = user.update().await?;   // writes every column of the model
+let user = user.update().await?;   // writes the columns that changed since the read
 user.delete().await?;              // soft-deletes on a soft_delete model
 
 User::update_all()
@@ -134,8 +135,10 @@ User::insert_all(users).await?;                          // one transaction, key
 User::insert_or_update(user, [User::EMAIL]).await?;      // upsert on a unique key
 ```
 
-- `update()` and `save()` write the whole row, so of two requests that each change one field, the
-  last one wins. For a partial write use `update_all().set(..)` with a filter on the key.
+- `update()` and `save()` write only the columns that differ from what the current task read, so
+  two requests that each change a different field both keep their change; when the task never
+  read the row, every column is written. To write exactly the columns you name, use
+  `update_all().set(..)` with a filter on the key.
 - Bulk `update`/`delete` without a filter that can exclude a row are refused by design.
 - `insert_all` runs validation but no callbacks.
 

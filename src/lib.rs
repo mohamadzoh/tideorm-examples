@@ -1,40 +1,43 @@
-//! # TideORM Examples
+//! Shared setup for the TideORM examples in `examples/`.
 //!
-//! This crate contains example applications demonstrating various TideORM features.
-//!
-//! ## Running Examples
-//!
-//! Examples are compiled as binary targets:
-//!
-//! ```bash
-//! # Basic CRUD operations
-//! cargo run --bin basic
-//!
-//! # Query builder examples
-//! cargo run --bin query_builder
-//!
-//! # PostgreSQL-specific features
-//! cargo run --bin postgres_demo
-//! cargo run --bin postgres_complete
-//!
-//! # MySQL (requires mysql feature)
-//! cargo run --bin mysql_demo --features "mysql runtime-tokio" --no-default-features
-//!
-//! # SQLite (requires sqlite feature)
-//! cargo run --bin sqlite_demo --features "sqlite runtime-tokio" --no-default-features
-//! ```
-//!
-//! ## Prerequisites
-//!
-//! Create a `.env` file with your database credentials. The examples drop and
-//! recreate tables, so point every URL at a throwaway database:
-//!
-//! ```text
-//! POSTGRESQL_DATABASE_URL=postgres://postgres:postgres@localhost:5432/tideorm_examples
-//! MYSQL_DATABASE_URL=mysql://root:@localhost/tideorm_examples
-//! SQLITE_DATABASE_URL=sqlite:./tideorm_examples.db?mode=rwc
-//! ```
-//!
-//! See the [README](https://github.com/mohamadzoh/tideorm-examples) for more details.
+//! Every example runs on a database of its own with no configuration: a fresh
+//! SQLite file. To run one on a server instead, set `EXAMPLES_DATABASE_URL`
+//! (in the environment or a `.env` file) to a database created for the
+//! examples: they drop and recreate their tables on every run.
 
-// This crate is examples-only, no library code
+/// The variable naming the database the examples use instead of SQLite.
+pub const URL_VARIABLE: &str = "EXAMPLES_DATABASE_URL";
+
+/// The URL of the database the running example uses: `EXAMPLES_DATABASE_URL`
+/// when it is set, else an empty SQLite file named after the example in the
+/// system's temporary directory.
+pub fn database_url() -> String {
+    let _ = dotenvy::dotenv();
+    if let Ok(url) = std::env::var(URL_VARIABLE) {
+        return url;
+    }
+    let name = std::env::current_exe()
+        .ok()
+        .and_then(|exe| {
+            exe.file_stem()
+                .map(|stem| stem.to_string_lossy().into_owned())
+        })
+        .unwrap_or_else(|| "example".into());
+    let path = std::env::temp_dir().join(format!("tideorm-example-{name}.db"));
+    for suffix in [
+        "",
+        "-wal",
+        "-shm",
+        "-journal",
+        ".tideorm-migrations.lock",
+        ".tideorm-seeds.lock",
+    ] {
+        let _ = std::fs::remove_file(format!("{}{suffix}", path.display()));
+    }
+    format!("sqlite://{}?mode=rwc", path.display())
+}
+
+/// Print a section heading, so the output reads as the example does.
+pub fn section(title: &str) {
+    println!("\n== {title}");
+}

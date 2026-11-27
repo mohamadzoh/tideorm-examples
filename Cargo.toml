@@ -1,9 +1,9 @@
 [package]
 name = "tideorm-examples"
-version = "0.5.0"
+version = "0.6.0"
 edition = "2024"
 authors = ["Mohamad Al Zohbie <alzoubi528@gmail.com>"]
-description = "Example applications demonstrating TideORM features"
+description = "Runnable, self-checking examples of every TideORM feature"
 license = "MIT"
 repository = "https://github.com/mohamadzoh/tideorm-examples"
 homepage = "https://tideorm.com"
@@ -13,164 +13,23 @@ readme = "README.md"
 rust-version = "1.94"
 publish = false
 
-[features]
-default = ["postgres", "runtime-tokio", "attachments", "translations", "fulltext"]
-postgres = ["tideorm/postgres"]
-mysql = ["tideorm/mysql"]
-sqlite = ["tideorm/sqlite"]
-runtime-tokio = ["tideorm/runtime-tokio", "dep:tokio"]
-runtime-async-std = ["tideorm/runtime-async-std"]
-attachments = ["tideorm/attachments"]
-translations = ["tideorm/translations"]
-fulltext = ["tideorm/fulltext"]
-entity-manager = ["tideorm/entity-manager"]
-dirty-tracking = ["tideorm/dirty-tracking"]
-encrypted-fields = ["tideorm/encrypted-fields"]
-
 [dependencies]
-# TideORM - the main ORM crate
-tideorm = { version = "0.18.2", default-features = false }
-# Async runtime
-tokio = { version = "1.51.0", features = ["full"], optional = true }
-
-# Serialization
-serde = { version = "1.0.228", features = ["derive"] }
-serde_json = "1.0.149"
-
-# Types
-chrono = { version = "0.4.42", features = ["serde"] }
-
-# Environment variables
 dotenvy = "0.15.7"
 
-# Examples as binary targets
-[[bin]]
-name = "basic"
-path = "src/bin/basic.rs"
-required-features = ["postgres", "runtime-tokio"]
-
-[[bin]]
-name = "query_builder"
-path = "src/bin/query_builder.rs"
-required-features = ["postgres", "runtime-tokio"]
-
-[[bin]]
-name = "where_and_or_demo"
-path = "src/bin/where_and_or_demo.rs"
-required-features = ["postgres", "runtime-tokio"]
-
-[[bin]]
-name = "upsert_demo"
-path = "src/bin/upsert_demo.rs"
-required-features = ["postgres", "runtime-tokio"]
-
-[[bin]]
-name = "postgres_demo"
-path = "src/bin/postgres_demo.rs"
-required-features = ["postgres", "runtime-tokio"]
-
-[[bin]]
-name = "postgres_complete"
-path = "src/bin/postgres_complete.rs"
-required-features = ["postgres", "runtime-tokio"]
-
-[[bin]]
-name = "mysql_demo"
-path = "src/bin/mysql_demo.rs"
-required-features = ["mysql", "runtime-tokio"]
-
-[[bin]]
-name = "sqlite_demo"
-path = "src/bin/sqlite_demo.rs"
-required-features = ["sqlite", "runtime-tokio"]
-
-[[bin]]
-name = "migrations"
-path = "src/bin/migrations.rs"
-required-features = ["postgres", "runtime-tokio"]
-
-[[bin]]
-name = "migration_test_runner"
-path = "src/bin/migration_test_runner/main.rs"
-required-features = ["postgres", "runtime-tokio"]
-
-[[bin]]
-name = "schema_file_demo"
-path = "src/bin/schema_file_demo.rs"
-required-features = ["postgres", "runtime-tokio"]
-
-[[bin]]
-name = "auto_model_discovery_demo"
-path = "src/bin/auto_model_discovery_demo.rs"
-required-features = ["sqlite", "runtime-tokio"]
-
-[[bin]]
-name = "seeding_demo"
-path = "src/bin/seeding_demo.rs"
-
-[[bin]]
-name = "validation_demo"
-path = "src/bin/validation_demo.rs"
-
-[[bin]]
-name = "dirty_tracking_demo"
-path = "src/bin/dirty_tracking_demo.rs"
-required-features = ["sqlite", "runtime-tokio", "dirty-tracking"]
-
-[[bin]]
-name = "caching_demo"
-path = "src/bin/caching_demo.rs"
-required-features = ["postgres", "runtime-tokio"]
-
-[[bin]]
-name = "fulltext_demo"
-path = "src/bin/fulltext_demo.rs"
-required-features = ["fulltext"]
-
-[[bin]]
-name = "profiling_demo"
-path = "src/bin/profiling_demo.rs"
-
-[[bin]]
-name = "logging_callbacks_demo"
-path = "src/bin/logging_callbacks_demo.rs"
-required-features = ["sqlite", "runtime-tokio"]
-
-[[bin]]
-name = "relations_foreign_keys_demo"
-path = "src/bin/relations_foreign_keys_demo.rs"
-required-features = ["sqlite", "runtime-tokio"]
-
-[[bin]]
-name = "entity_manager_demo"
-path = "src/bin/entity_manager_demo.rs"
-required-features = ["sqlite", "runtime-tokio", "entity-manager"]
-
-[[bin]]
-name = "tokenization_demo"
-path = "src/bin/tokenization_demo.rs"
-required-features = ["postgres", "runtime-tokio"]
-
-[[bin]]
-name = "encrypted_fields_demo"
-path = "src/bin/encrypted_fields_demo.rs"
-required-features = ["sqlite", "runtime-tokio", "encrypted-fields"]
-
-[[bin]]
-name = "attachments_translations_demo"
-path = "src/bin/attachments_translations_demo.rs"
-required-features = ["attachments", "translations"]
-
-[[bin]]
-name = "attachment_url_demo"
-path = "src/bin/attachment_url_demo.rs"
-required-features = ["attachments"]
-
-[[bin]]
-name = "datetime_types_demo"
-path = "src/bin/datetime_types_demo.rs"
-required-features = ["postgres", "runtime-tokio"]
-
-[[bin]]
-name = "typed_columns_demo"
-path = "src/bin/typed_columns_demo.rs"
+[dev-dependencies]
+# Every backend and every feature module, so each example runs with a plain
+# `cargo run --example <name>`; the URL picks the backend at run time.
+tideorm = { version = "0.19.0", default-features = false, features = [
+    "postgres",
+    "mysql",
+    "sqlite",
+    "runtime-tokio",
+    "attachments",
+    "translations",
+    "fulltext",
+    "entity-manager",
+    "encrypted-fields",
+] }
+tokio = { version = "1.51.0", features = ["macros", "rt-multi-thread"] }
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.149"
