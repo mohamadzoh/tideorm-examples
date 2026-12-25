@@ -41,6 +41,7 @@ Start with the first four; the rest can be read in any order.
 | [`queries`](examples/queries.rs) | Typed filters, OR groups, request-driven filters, ordering, paging, aggregates, `pluck` |
 | [`relations`](examples/relations.rs) | `HasOne`, `HasMany`, `BelongsTo`: nested saves, lazy and eager loading, filtering by related rows |
 | [`transactions`](examples/transactions.rs) | Transactions that calls join on their own, rollbacks, savepoints, retries |
+| [`axum_api`](examples/axum_api.rs) | A JSON API with [Axum](https://github.com/tokio-rs/axum): handlers with no database argument, errors as HTTP statuses; `-- serve` serves it |
 | [`relations_advanced`](examples/relations_advanced.rs) | Many-to-many through a pivot, polymorphic relations, self-referencing trees |
 | [`batch_writes`](examples/batch_writes.rs) | `insert_all`, upserts, bulk updates and deletes, the guards on unfiltered writes |
 | [`validation_and_callbacks`](examples/validation_and_callbacks.rs) | `#[validate]` rules, custom validation, lifecycle callbacks |

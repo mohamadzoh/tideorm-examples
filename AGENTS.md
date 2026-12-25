@@ -19,21 +19,21 @@ and <https://docs.rs/tideorm>.
 | Filling an active model with `Set(..)` and calling `.insert(&db)` | `User::create(user).await?`, or `user.save().await?` |
 | A schema macro or a generated `schema.rs` kept beside the structs | The struct is the mapping; tables come from migrations (`Schema`) |
 | `&db`, `&txn` or `&mut conn` passed to every call | Nothing: calls use the global database, join the enclosing `transaction`, and `db.scope(..)` picks another database |
-| Blocking calls on a connection | Everything is `async` (Tokio or async-std) |
+| Blocking calls on a connection | Everything is `async`, on Tokio |
 | `format!` building SQL | Typed filters, or raw SQL with bound parameters |
 
 ## Dependency
 
 ```toml
 [dependencies]
-tideorm = { version = "0.19", default-features = false, features = ["postgres", "runtime-tokio"] }
+tideorm = { version = "0.20", default-features = false, features = ["postgres", "runtime-tokio"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
-Backends: `postgres`, `mysql` (MySQL and MariaDB), `sqlite`. Runtimes: `runtime-tokio`,
-`runtime-async-std`. Module features, each only adding API: `entity-manager`, `attachments`,
-`translations`, `fulltext`, `encrypted-fields`. A method that does not exist at
-compile time usually needs its feature. MSRV is Rust 1.94; edition 2024.
+Backends: `postgres`, `mysql` (MySQL and MariaDB), `sqlite`. Runtime: `runtime-tokio`
+(Tokio, the only one). Module features, each only adding API: `entity-manager`,
+`attachments`, `translations`, `fulltext`, `encrypted-fields`. A method that does
+not exist at compile time usually needs its feature. MSRV is Rust 1.94; edition 2024.
 
 ## Models
 
