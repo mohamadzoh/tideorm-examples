@@ -1,6 +1,6 @@
 [package]
 name = "tideorm-examples"
-version = "0.7.0"
+version = "0.8.0"
 edition = "2024"
 authors = ["Mohamad Al Zohbie <alzoubi528@gmail.com>"]
 description = "Runnable, self-checking examples of every TideORM feature"
@@ -19,7 +19,7 @@ dotenvy = "0.15.7"
 [dev-dependencies]
 # Every backend and every feature module, so each example runs with a plain
 # `cargo run --example <name>`; the URL picks the backend at run time.
-tideorm = { version = "0.20.0", default-features = false, features = [
+tideorm = { version = "0.21.0", default-features = false, features = [
     "postgres",
     "mysql",
     "sqlite",
@@ -36,3 +36,11 @@ serde_json = "1.0.149"
 # The `axum_api` example: a web server, driven in-process through `tower`'s `oneshot`.
 axum = { version = "0.8.9", default-features = false, features = ["http1", "json", "tokio"] }
 tower = { version = "0.5.3", default-features = false, features = ["util"] }
+
+# Smaller, faster development and test builds; backtraces keep the file and
+# line numbers of this workspace. For a debugger, set CARGO_PROFILE_DEV_DEBUG=full.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

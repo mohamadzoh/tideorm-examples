@@ -1,6 +1,6 @@
 # TideORM Examples
 
-Runnable examples of every [TideORM](https://github.com/mohamadzoh/tideorm) feature. Each one is a short program that sets up its own tables, shows one area of the API, and checks its own results with `assert!`, so a run that ends with `<name>: done` did what it says.
+Runnable examples of the main [TideORM](https://github.com/mohamadzoh/tideorm) features. Each one is a short program that sets up its own tables, shows one area of the API, and checks its own results with `assert!`, so a run that ends with `<name>: done` did what it says.
 
 [![Website](https://img.shields.io/badge/website-tideorm.com-blue.svg)](https://tideorm.com)
 [![Rust](https://img.shields.io/badge/rust-1.94+-orange.svg)](https://www.rust-lang.org)

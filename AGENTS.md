@@ -26,7 +26,7 @@ and <https://docs.rs/tideorm>.
 
 ```toml
 [dependencies]
-tideorm = { version = "0.20", default-features = false, features = ["postgres", "runtime-tokio"] }
+tideorm = { version = "0.21", default-features = false, features = ["postgres", "runtime-tokio"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
