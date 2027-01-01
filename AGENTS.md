@@ -26,7 +26,7 @@ and <https://docs.rs/tideorm>.
 
 ```toml
 [dependencies]
-tideorm = { version = "0.21", default-features = false, features = ["postgres", "runtime-tokio"] }
+tideorm = { version = "0.22", default-features = false, features = ["postgres", "runtime-tokio"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -57,7 +57,7 @@ pub struct Post {
     pub id: i64,
     pub user_id: i64,
     pub title: String,
-    pub deleted_at: Option<DateTime<Utc>>,     // DateTime and Utc are in the prelude
+    pub deleted_at: Option<Timestamp>,     // jiff's, in the prelude as are Date, Time and DateTime
 
     #[tideorm(belongs_to = "User", foreign_key = "user_id")]
     pub author: BelongsTo<User>,

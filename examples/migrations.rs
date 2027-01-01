@@ -97,8 +97,8 @@ pub struct Writer {
     pub id: i64,
     pub email: String,
     pub name: String,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[tideorm::model(table = "essays")]

@@ -15,7 +15,7 @@ pub struct Document {
     pub title: String,
     pub status: String,
     pub pinned: bool,
-    pub deleted_at: Option<DateTime<Utc>>,
+    pub deleted_at: Option<Timestamp>,
 }
 
 // Scopes are named filters: `Document::query().published().pinned()`.
@@ -106,7 +106,7 @@ async fn main() -> tideorm::Result<()> {
     assert!(Document::find(old_id).await?.is_some());
 
     // Remove the trash for good: only rows trashed before the cutoff.
-    let cutoff = Utc::now() + tideorm::chrono::Duration::seconds(1);
+    let cutoff = Timestamp::now() + tideorm::jiff::SignedDuration::from_secs(1);
     let purged = Document::query()
         .only_trashed()
         .where_lt(Document::DELETED_AT, cutoff)

@@ -14,7 +14,7 @@ pub struct Profile {
     pub display_name: String,
     pub email: String,
     pub logins: i32,
-    pub updated_at: DateTime<Utc>,
+    pub updated_at: Timestamp,
 }
 
 #[tokio::main]

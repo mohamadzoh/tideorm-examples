@@ -31,8 +31,8 @@ pub struct Member {
     #[validate(url)]
     pub website: Option<String>,
     pub locked: bool,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 static CREATED: AtomicUsize = AtomicUsize::new(0);

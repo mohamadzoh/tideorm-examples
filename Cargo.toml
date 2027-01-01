@@ -1,6 +1,6 @@
 [package]
 name = "tideorm-examples"
-version = "0.8.0"
+version = "0.9.0"
 edition = "2024"
 authors = ["Mohamad Al Zohbie <alzoubi528@gmail.com>"]
 description = "Runnable, self-checking examples of every TideORM feature"
@@ -19,7 +19,7 @@ dotenvy = "0.15.7"
 [dev-dependencies]
 # Every backend and every feature module, so each example runs with a plain
 # `cargo run --example <name>`; the URL picks the backend at run time.
-tideorm = { version = "0.21.0", default-features = false, features = [
+tideorm = { version = "0.22.0", default-features = false, features = [
     "postgres",
     "mysql",
     "sqlite",

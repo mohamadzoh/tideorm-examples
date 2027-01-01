@@ -17,7 +17,7 @@ pub struct Product {
     pub price_cents: i64,
     pub stock: i32,
     pub featured: bool,
-    pub discontinued_at: Option<DateTime<Utc>>,
+    pub discontinued_at: Option<Timestamp>,
 }
 
 fn product(name: &str, category: &str, price_cents: i64, stock: i32, featured: bool) -> Product {
@@ -63,7 +63,7 @@ async fn main() -> tideorm::Result<()> {
         .where_eq(Product::NAME, "Lamp")
         .first_or_fail()
         .await?;
-    lamp.discontinued_at = Some(Utc::now());
+    lamp.discontinued_at = Some(Timestamp::now());
     lamp.update().await?;
 
     section("Filters");

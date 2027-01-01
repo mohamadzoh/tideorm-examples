@@ -20,8 +20,8 @@ pub struct User {
     // An `Option` field is a nullable column.
     pub bio: Option<String>,
     // Fields with these names are stamped by every create and update.
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[tokio::main]

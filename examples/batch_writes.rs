@@ -18,8 +18,8 @@ pub struct Item {
     pub price_cents: i64,
     pub supplier: Option<String>,
     pub attributes: JsonValue,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 fn item(sku: &str, name: &str, stock: i32, price_cents: i64) -> Item {
@@ -84,7 +84,7 @@ async fn main() -> tideorm::Result<()> {
     // One UPDATE for every row the filter matches: no hooks, validation or timestamps.
     let changed = Item::update_all()
         .increment(Item::STOCK, 5)
-        .set(Item::UPDATED_AT, Utc::now())
+        .set(Item::UPDATED_AT, Timestamp::now())
         .where_lt(Item::STOCK, 20)
         .execute()
         .await?;

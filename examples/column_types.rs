@@ -4,7 +4,7 @@
 //! cargo run --example column_types
 //! ```
 
-use tideorm::chrono::{Duration, NaiveDate, NaiveTime};
+use tideorm::jiff::{SignedDuration, civil};
 use tideorm::prelude::*;
 use tideorm_examples::{database_url, section};
 
@@ -54,9 +54,9 @@ pub struct Payment {
     pub status: Status,
     pub amount: Cents,
     pub fee_rate: Decimal, // exact on PostgreSQL and MySQL; a REAL on SQLite
-    pub paid_at: Option<DateTime<Utc>>, // a moment: TIMESTAMPTZ on PostgreSQL
-    pub due_on: NaiveDate,
-    pub cutoff: NaiveTime,
+    pub paid_at: Option<Timestamp>, // a moment: TIMESTAMPTZ on PostgreSQL
+    pub due_on: Date,
+    pub cutoff: Time,
     pub details: JsonValue, // JSONB, JSON, or TEXT on SQLite
     pub receipt: Option<Vec<u8>>,
 }
@@ -71,12 +71,12 @@ async fn main() -> tideorm::Result<()> {
         .connect()
         .await?;
 
-    let due_on = NaiveDate::from_ymd_opt(2026, 12, 1).unwrap();
+    let due_on = civil::date(2026, 12, 1);
     let base = Payment {
         status: Status::Pending,
         fee_rate: Decimal::new(29, 3), // 0.029
         due_on,
-        cutoff: NaiveTime::from_hms_opt(17, 30, 0).unwrap(),
+        cutoff: civil::time(17, 30, 0, 0),
         ..Default::default()
     };
     let payments = [
@@ -111,7 +111,7 @@ async fn main() -> tideorm::Result<()> {
         (Cents(4_999), Decimal::new(29, 3), due_on)
     );
     first.status = Status::Paid;
-    first.paid_at = Some(Utc::now());
+    first.paid_at = Some(Timestamp::now());
     first.receipt = Some(b"%PDF-1.7 ...".to_vec());
     let first = first.update().await?;
     println!(
@@ -135,7 +135,7 @@ async fn main() -> tideorm::Result<()> {
             .await?,
         2
     );
-    let soon = due_on + Duration::days(7);
+    let soon = due_on + SignedDuration::from_hours(7 * 24);
     assert_eq!(
         Payment::query()
             .where_between(Payment::DUE_ON, due_on, soon)

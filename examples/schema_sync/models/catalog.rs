@@ -14,5 +14,5 @@ pub struct CatalogProduct {
     #[tideorm(default = "true")]
     pub listed: bool,
     pub description: Option<String>,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
